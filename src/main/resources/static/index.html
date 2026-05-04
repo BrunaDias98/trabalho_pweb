@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - IFG Reservas</title>
+    <style>
+        :root {
+            --primary: #327333;
+            --secondary: #275a28;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .login-card h2 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .login-card p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--secondary);
+        }
+
+        .test-credentials {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            font-size: 12px;
+            color: #777;
+            line-height: 1.6;
+        }
+
+        .test-credentials b {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>IFG Reservas</h2>
+    <p>Sistema de Gerenciamento de Salas</p>
+
+    <div class="form-group">
+        <label for="email">E-mail Institucional</label>
+        <input type="email" id="email" placeholder="exemplo@ifg.edu.br" required>
+    </div>
+
+    <div class="form-group">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" placeholder="••••••••" required>
+    </div>
+
+    <button onclick="efetuarLogin()">Entrar no Sistema</button>
+
+    <div class="test-credentials">
+        <b>Credenciais de Acesso para Testes:</b><br>
+        Admin: <i>admin@ifg.edu.br</i> | 123<br>
+        Professor: <i>professor@ifg.edu.br</i> | 123<br>
+        Aluno: <i>aluno@ifg.edu.br</i> | 123
+    </div>
+</div>
+
+<script>
+    // Sempre limpa a sessão ao carregar a tela de login
+    sessionStorage.clear();
+
+    async function efetuarLogin() {
+        const email = document.getElementById('email').value;
+        const senha = document.getElementById('senha').value;
+
+        if (!email || !senha) {
+            alert("Por favor, preencha todos os campos.");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/usuarios/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email, senha })
+            });
+
+            if (response.ok) {
+                const usuario = await response.json();
+
+                // Armazena os dados do usuário (ID, Nome, Perfil, Email)
+                sessionStorage.setItem('usuarioLogado', JSON.stringify(usuario));
+
+                // Redireciona para o painel principal
+                window.location.href = 'painel.html';
+            } else {
+                const erroTexto = await response.text();
+                alert("Falha no login: Usuário ou senha inválidos.");
+            }
+        } catch (error) {
+            console.error("Erro na requisição:", error);
+            alert("Erro ao conectar com o servidor. Certifique-se que o backend está rodando.");
+        }
+    }
+
+    // Permitir login ao apertar "Enter"
+    document.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            efetuarLogin();
+        }
+    });
+</script>
+
+</body>
+</html>
