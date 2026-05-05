@@ -12,13 +12,13 @@
         .content { flex: 1; margin-left: 260px; padding: 30px; }
         .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 25px; }
         h3 { color: var(--primary); margin-top: 0; border-left: 5px solid var(--primary); padding-left: 10px; }
-        table { width: 100%; border-collapse: collapse; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
         .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
         .status-APROVADA, .status-ACEITO { background: #d4edda; color: #155724; }
         .status-PENDENTE { background: #fff3cd; color: #856404; }
         .status-RECUSADA, .status-RECUSADO { background: #f8d7da; color: #721c24; }
-        .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: white; margin-right: 5px; }
+        .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; color: white; transition: 0.3s; }
         .btn-primario { background: var(--primary); }
         .btn-danger { background: var(--danger); }
         .grade-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
@@ -26,6 +26,8 @@
         .disponivel { background: #eaffea; color: #27ae60; border-color: #27ae60; }
         .ocupado { background: #ffe6e6; color: var(--danger); border-color: var(--danger); }
         .selecionado { background: var(--primary) !important; color: white !important; }
+        .input-padrao { padding: 10px; border: 1px solid #ddd; border-radius: 6px; width: 100%; box-sizing: border-box; }
+        .motivo-texto { color: var(--danger); font-size: 0.8rem; font-style: italic; display: block; }
     </style>
 </head>
 <body>
@@ -40,34 +42,51 @@
 
 <div class="content">
 
-    <!-- SEÇÃO EXCLUSIVA ADMIN: CADASTRO DE SALAS -->
+    <!-- SEÇÃO ADMIN: CADASTRO DE SALAS -->
     <div id="secaoCadSalas" class="card" style="display:none;">
         <h3>🆕 Cadastrar Nova Sala</h3>
-        <div style="display: flex; gap: 10px; margin-top: 15px;">
-            <input type="text" id="cadNome" placeholder="Nome da Sala (Ex: Auditório)" style="flex:2; padding: 10px;">
-            <input type="number" id="cadCapacidade" placeholder="Capacidade" style="flex:1; padding: 10px;">
-            <button class="btn btn-primario" onclick="cadastrarSala()">Salvar Sala</button>
+        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-top: 15px;">
+            <input type="text" id="cadNome" placeholder="Nome da Sala" class="input-padrao">
+            <input type="number" id="cadCapacidade" placeholder="Capac." class="input-padrao">
+            <input type="text" id="cadAndar" placeholder="Andar" class="input-padrao">
+            <select id="cadDestinadoA" class="input-padrao">
+                <option value="AMBOS">P/ Ambos</option>
+                <option value="ALUNO">P/ Aluno</option>
+                <option value="PROFESSOR">P/ Professor</option>
+            </select>
         </div>
+        <button class="btn btn-primario" style="margin-top: 10px; width: 100%;" onclick="cadastrarSala()">Salvar Sala</button>
     </div>
 
-    <!-- SEÇÃO EXCLUSIVA ADMIN: PENDÊNCIAS -->
+    <!-- SEÇÃO ADMIN: PENDÊNCIAS CORRIGIDA -->
     <div id="secaoPendenciasAdmin" class="card" style="display:none;">
         <h3>⚖️ Solicitações Pendentes (Aprovação)</h3>
         <table>
-            <thead>
-            <tr><th>Solicitante</th><th>Sala / Data</th><th>Turno</th><th>Ação</th></tr>
-            </thead>
+            <thead><tr><th>Solicitante</th><th>Sala / Data</th><th>Turno</th><th>Ação</th></tr></thead>
             <tbody id="corpoPendencias"></tbody>
         </table>
     </div>
 
-    <!-- COMUM: LISTAGEM DE TUDO (CRONOGRAMA) -->
+    <!-- SEÇÃO USUÁRIO: CONVITES RECEBIDOS -->
+    <div id="secaoConvitesRecebidos" class="card" style="display:none; border-top: 4px solid var(--warning);">
+        <h3>🔔 Convites Recebidos</h3>
+        <div id="listaConvitesRecebidos"></div>
+    </div>
+
+    <!-- TABELA: MINHAS RESERVAS -->
+    <div id="secaoMinhasReservas" class="card" style="display:none;">
+        <h3>📋 Minhas Reservas Solicitadas</h3>
+        <table>
+            <thead><tr><th>Sala / Data</th><th>Status Admin</th><th>Convidados</th></tr></thead>
+            <tbody id="corpoMinhasReservas"></tbody>
+        </table>
+    </div>
+
+    <!-- COMUM: CRONOGRAMA GERAL -->
     <div class="card">
         <h3>📅 Cronograma Geral de Reservas</h3>
         <table>
-            <thead>
-            <tr><th>Data</th><th>Turno</th><th>Sala</th><th>Usuário</th><th>Status</th></tr>
-            </thead>
+            <thead><tr><th>Data</th><th>Turno</th><th>Sala</th><th>Usuário</th><th>Status</th></tr></thead>
             <tbody id="corpoCronograma"></tbody>
         </table>
     </div>
@@ -76,13 +95,13 @@
     <div id="secaoReserva" class="card" style="display:none;">
         <h3>🏢 Solicitar Nova Reserva</h3>
         <div style="display: flex; gap: 15px; margin-top: 15px;">
-            <select id="selectSala" onchange="atualizarGrade()" style="flex:1; padding: 10px;"></select>
-            <input type="date" id="inputData" onchange="atualizarGrade()" style="flex:1; padding: 10px;">
+            <select id="selectSala" onchange="atualizarGrade()" class="input-padrao" style="flex:1;"></select>
+            <input type="date" id="inputData" onchange="atualizarGrade()" class="input-padrao" style="flex:1;">
         </div>
         <div id="gradeHorarios" class="grade-container"></div>
         <div id="areaFinalizacao" style="display:none; margin-top:20px;">
             <h4>👥 Convidar Membros:</h4>
-            <div id="listaUsuarios" style="max-height: 100px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 8px;"></div>
+            <div id="listaUsuarios" style="max-height: 100px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 8px; background: #fafafa;"></div>
             <button class="btn btn-primario" style="width: 100%; margin-top: 15px;" onclick="enviarSolicitacao()">Finalizar Reserva</button>
         </div>
     </div>
@@ -105,31 +124,26 @@
             carregarPendencias();
         } else {
             document.getElementById('secaoReserva').style.display = 'block';
+            document.getElementById('secaoMinhasReservas').style.display = 'block';
+            carregarMinhasReservas();
+            carregarConvitesRecebidos();
             prepararFormulario();
         }
     }
 
     // --- FUNÇÕES ADMIN ---
-    async function cadastrarSala() {
-        const nome = document.getElementById('cadNome').value;
-        const cap = document.getElementById('cadCapacidade').value;
-        await fetch('/api/salas', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ nome: nome, capacidade: cap, disponivel: true })
-        });
-        alert("Sala cadastrada!");
-        location.reload();
-    }
-
     async function carregarPendencias() {
-        const res = await fetch('/api/reservas/cronograma');
-        const dados = await res.json();
-        const pendentes = dados.filter(r => r.status === 'PENDENTE');
-        document.getElementById('corpoPendencias').innerHTML = pendentes.map(r => `
+        const res = await fetch('/api/reservas/pendencias');
+        const pendentes = await res.json();
+        const corpo = document.getElementById('corpoPendencias');
+        if (pendentes.length === 0) {
+            corpo.innerHTML = "<tr><td colspan='4' style='text-align:center'>Nenhuma solicitação aguardando.</td></tr>";
+            return;
+        }
+        corpo.innerHTML = pendentes.map(r => `
             <tr>
-                <td>${r.usuario.nome}</td>
-                <td>${r.sala.nome}<br><small>${r.data}</small></td>
+                <td>${r.usuario ? r.usuario.nome : 'N/A'}</td>
+                <td>${r.sala ? r.sala.nome : 'N/A'}<br><small>${r.data}</small></td>
                 <td>${r.turno}</td>
                 <td>
                     <button class="btn btn-primario" onclick="decidir(${r.id}, 'aprovar')">✔</button>
@@ -138,9 +152,68 @@
             </tr>`).join('');
     }
 
+    async function cadastrarSala() {
+        const payload = {
+            nome: document.getElementById('cadNome').value,
+            capacidade: document.getElementById('cadCapacidade').value,
+            andar: document.getElementById('cadAndar').value,
+            destinadoA: document.getElementById('cadDestinadoA').value
+        };
+        await fetch('/api/salas/cadastrar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+        alert("Sala cadastrada!");
+        location.reload();
+    }
+
     async function decidir(id, acao) {
         let url = `/api/reservas/${acao}/${id}`;
-        if(acao === 'recusar') url += `?motivo=${prompt("Motivo da recusa:")}`;
+        if(acao === 'recusar') {
+            const mot = prompt("Motivo:");
+            if(!mot) return;
+            url += `?motivo=${encodeURIComponent(mot)}`;
+        }
+        await fetch(url, { method: 'PUT' });
+        location.reload();
+    }
+
+    // --- FUNÇÕES USUÁRIO (ALUNO/PROFESSOR) ---
+    async function carregarMinhasReservas() {
+        const res = await fetch(`/api/reservas/minhas-com-convidados?usuarioId=${user.id}`);
+        const dados = await res.json();
+        document.getElementById('corpoMinhasReservas').innerHTML = dados.map(r => `
+            <tr>
+                <td>${r.salaNome}<br><small>${r.data} (${r.turno})</small></td>
+                <td><span class="badge status-${r.statusAdmin}">${r.statusAdmin}</span></td>
+                <td>${r.convidados.map(c => `<div>${c.nome}: <span class="badge status-${c.status}">${c.status}</span></div>`).join('')}</td>
+            </tr>`).join('');
+    }
+
+    async function carregarConvitesRecebidos() {
+        const res = await fetch(`/api/reservas/meus-convites-por-status?usuarioId=${user.id}&status=PENDENTE`);
+        const convites = await res.json();
+        if(convites.length > 0) {
+            document.getElementById('secaoConvitesRecebidos').style.display = 'block';
+            document.getElementById('listaConvitesRecebidos').innerHTML = convites.map(c => `
+                <div style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                    <span><b>${c.reserva.usuario.nome}</b> convidou você para ${c.reserva.sala.nome}</span>
+                    <div>
+                        <button class="btn btn-primario" onclick="responderConvite(${c.id}, 'ACEITO')">✔</button>
+                        <button class="btn btn-danger" onclick="responderConvite(${c.id}, 'RECUSADO')">✖</button>
+                    </div>
+                </div>`).join('');
+        }
+    }
+
+    async function responderConvite(id, acao) {
+        let url = `/api/reservas/convite/${id}/responder?acao=${acao}`;
+        if(acao === 'RECUSADO') {
+            const mot = prompt("Motivo:");
+            if(!mot) return;
+            url += `&motivo=${encodeURIComponent(mot)}`;
+        }
         await fetch(url, { method: 'PUT' });
         location.reload();
     }
@@ -153,23 +226,22 @@
             <tr>
                 <td>${r.data}</td>
                 <td>${r.turno}</td>
-                <td>${r.sala.nome}</td>
-                <td>${r.usuario.nome}</td>
-                <td><span class="badge status-${r.status}">${r.status}</span></td>
+                <td>${r.sala ? r.sala.nome : 'N/A'}</td>
+                <td>${r.usuario ? r.usuario.nome : 'N/A'}</td>
+                <td>
+                    <span class="badge status-${r.status}">${r.status}</span>
+                    ${r.justificativaAdmin ? `<span class="motivo-texto">${r.justificativaAdmin}</span>` : ''}
+                </td>
             </tr>`).join('');
     }
 
-    // --- FUNÇÕES RESERVA (ALUNO) ---
     async function prepararFormulario() {
         const resS = await fetch('/api/salas/disponiveis?perfil=' + user.perfil);
         const salas = await resS.json();
         document.getElementById('selectSala').innerHTML = salas.map(s => `<option value="${s.id}">${s.nome}</option>`).join('');
-
         const resU = await fetch(`/api/reservas/usuarios-convidaveis?meuId=${user.id}`);
         const users = await resU.json();
-        document.getElementById('listaUsuarios').innerHTML = users.map(u => `
-            <div><input type="checkbox" class="check-user" value="${u.id}"> ${u.nome}</div>`).join('');
-
+        document.getElementById('listaUsuarios').innerHTML = users.map(u => `<div><input type="checkbox" class="check-user" value="${u.id}"> ${u.nome}</div>`).join('');
         document.getElementById('inputData').valueAsDate = new Date();
         atualizarGrade();
     }

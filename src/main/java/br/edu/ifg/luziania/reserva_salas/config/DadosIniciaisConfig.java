@@ -42,28 +42,28 @@ public class DadosIniciaisConfig {
             // 2. Cadastrar Salas de Teste (Definindo a destinação)
             if (salaRepo.count() == 0) {
                 Sala lab1 = new Sala();
-                lab1.setNome("Laboratório de Informática 01");
+                lab1.setNome("420 - Laboratório de Informática");
                 lab1.setCapacidade(40);
                 lab1.setLocalizacao("Bloco A - Superior");
                 lab1.setDestinadoA("PROFESSOR"); // Aparece para Aluno e Professor
                 salaRepo.save(lab1);
 
                 Sala lab2 = new Sala();
-                lab2.setNome("Laboratório de Redes");
+                lab2.setNome("510 - Laboratório de Redes");
                 lab2.setCapacidade(25);
                 lab2.setLocalizacao("Bloco B - Térreo");
                 lab2.setDestinadoA("PROFESSOR"); // Só o Professor verá
                 salaRepo.save(lab2);
 
                 Sala audit = new Sala();
-                audit.setNome("Auditório Central");
+                audit.setNome("1 - Auditório Central");
                 audit.setCapacidade(100);
                 audit.setLocalizacao("Bloco Administrativo");
                 audit.setDestinadoA("AMBOS"); // Só o Aluno verá
                 salaRepo.save(audit);
             }
             Sala estudo = new Sala();
-            estudo.setNome("Sala de Estudo");
+            estudo.setNome("10 - Sala de Estudo");
             estudo.setCapacidade(10);
             estudo.setLocalizacao("Bloco Administrativo");
             estudo.setDestinadoA("ALUNO"); // Só o Aluno verá
