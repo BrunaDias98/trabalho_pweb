@@ -12,25 +12,85 @@ public class Usuario {
 
     private String nome;
 
-    @Column(unique = true) // Garante que não existam dois e-mails iguais
+    @Column(unique = true)
     private String email;
 
     private String senha;
 
-    private String perfil; // "ALUNO" ou "ADMIN"
+    private String perfil; // "ALUNO", "PROFESSOR" ou "ADMINISTRATIVO"
 
-    // Construtor vazio (Obrigatório para o Banco de Dados)
+    @Column(unique = true)
+    private String matricula;
+
+    private String setor;
+
+    private boolean temAcessoAdmin;
+
+    // Construtor padrão obrigatório para o JPA/Hibernate
     public Usuario() {}
 
-    // Getters e Setters (Essenciais para o sistema funcionar)
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getSenha() { return senha; }
-    public void setSenha(String senha) { this.senha = senha; }
-    public String getPerfil() { return perfil; }
-    public void setPerfil(String perfil) { this.perfil = perfil; }
+    // Getters e Setters Completos
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getSenha() {
+        return senha;
+    }
+
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    public String getPerfil() {
+        return perfil;
+    }
+
+    public void setPerfil(String perfil) {
+        this.perfil = perfil;
+    }
+
+    public String getMatricula() {
+        return matricula;
+    }
+
+    public void setMatricula(String matricula) {
+        this.matricula = matricula;
+    }
+
+    public String getSetor() {
+        return setor;
+    }
+
+    public void setSetor(String setor) {
+        this.setor = setor;
+    }
+
+    public boolean isTemAcessoAdmin() {
+        return temAcessoAdmin;
+    }
+
+    public void setTemAcessoAdmin(boolean temAcessoAdmin) {
+        this.temAcessoAdmin = temAcessoAdmin;
+    }
 }

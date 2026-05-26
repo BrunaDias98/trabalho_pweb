@@ -46,7 +46,6 @@ public class ReservaController {
         }
     }
 
-    // NOVO ENDPOINT: Filtra pendências diretamente no servidor para evitar erros no Front-end
     @GetMapping("/pendencias")
     public List<Reserva> listarPendencias() {
         return reservaRepository.findAll().stream()
@@ -54,18 +53,23 @@ public class ReservaController {
                 .toList();
     }
 
+    // 👉 ALTERAÇÃO AQUI: Método reestruturado para mapear explicitamente os atributos e forçar o envio do perfil
     @GetMapping("/usuarios-convidaveis")
-    public List<Usuario> listarConvidaveis(@RequestParam Object meuId) {
+    public List<Map<String, Object>> listarConvidaveis(@RequestParam Object meuId) {
         try {
             Long idLogado = Long.parseLong(meuId.toString());
             List<Usuario> todos = usuarioRepository.findAll();
-            List<Usuario> filtrados = new ArrayList<>();
-            for (Usuario u : todos) {
-                if (!u.getId().equals(idLogado) && !"ADMIN".equals(u.getPerfil())) {
-                    filtrados.add(u);
-                }
-            }
-            return filtrados;
+
+            return todos.stream()
+                    .filter(u -> !u.getId().equals(idLogado) && !"ADMIN".equals(u.getPerfil()) && !"ADMINISTRATIVO".equals(u.getPerfil()))
+                    .map(u -> {
+                        Map<String, Object> dto = new HashMap<>();
+                        dto.put("id", u.getId());
+                        dto.put("nome", u.getNome());
+                        dto.put("perfil", u.getPerfil());
+                        return dto;
+                    })
+                    .toList();
         } catch (Exception e) {
             return new ArrayList<>();
         }
@@ -77,16 +81,16 @@ public class ReservaController {
         List<Reserva> minhas = reservaRepository.findByUsuario(anfitriao);
         return minhas.stream().map(r -> {
             Map<String, Object> map = new HashMap<>();
+            map.put("salaNome", r.getSala().getNome());
             map.put("data", r.getData().toString());
             map.put("turno", r.getTurno());
-            map.put("salaNome", r.getSala().getNome());
             map.put("statusAdmin", r.getStatus());
             List<Convite> convites = conviteRepository.findByReserva(r);
             map.put("convidados", convites.stream().map(c -> {
                 Map<String, Object> cMap = new HashMap<>();
                 cMap.put("nome", c.getConvidado().getNome());
+                cMap.put("perfil", c.getConvidado().getPerfil());
                 cMap.put("status", c.getStatus());
-                cMap.put("motivo", c.getMotivoRecusa());
                 return cMap;
             }).toList());
             return map;
@@ -106,26 +110,42 @@ public class ReservaController {
     }
 
     @GetMapping("/cronograma")
-    public List<Reserva> cronograma() {
-        return reservaRepository.findAllByOrderByDataAscTurnoAsc();
+    public List<Reserva> cronograma(@RequestParam Long usuarioId) {
+        Usuario u = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+
+        if ("ADMIN".equals(u.getPerfil()) || ("ADMINISTRATIVO".equals(u.getPerfil()) && u.isTemAcessoAdmin())) {
+            return reservaRepository.findAllByOrderByDataAscTurnoAsc();
+        }
+
+        return reservaRepository.buscarReservasVisiveisDoUsuario(u.getId());
     }
 
     @PutMapping("/convite/{id}/responder")
     public ResponseEntity<?> responder(@PathVariable Long id, @RequestParam String acao, @RequestParam(required = false) String motivo) {
-        Convite c = conviteRepository.findById(id).orElseThrow();
-        c.setStatus(acao.toUpperCase());
-        c.setMotivoRecusa(motivo);
-        conviteRepository.save(c);
-        return ResponseEntity.ok().build();
+        try {
+            reservaService.responderConvite(id, acao, motivo);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/aprovar/{id}")
-    public ResponseEntity<?> aprovar(@PathVariable Long id) {
-        return ResponseEntity.ok(reservaService.aprovarReserva(id));
+    public ResponseEntity<?> aprovar(@PathVariable Long id, @RequestParam String matriculaAdmin) {
+        try {
+            return ResponseEntity.ok(reservaService.aprovarReserva(id, matriculaAdmin));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/recusar/{id}")
-    public ResponseEntity<?> recusar(@PathVariable Long id, @RequestParam String motivo) {
-        return ResponseEntity.ok(reservaService.recusarReserva(id, motivo));
+    public ResponseEntity<?> recusar(@PathVariable Long id, @RequestParam String motivo, @RequestParam String matriculaAdmin) {
+        try {
+            return ResponseEntity.ok(reservaService.recusarReserva(id, motivo, matriculaAdmin));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

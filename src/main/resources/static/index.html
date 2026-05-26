@@ -93,13 +93,17 @@
             margin-top: 30px;
             padding-top: 20px;
             border-top: 1px solid #eee;
-            font-size: 12px;
-            color: #777;
+            font-size: 11px;
+            color: #666;
             line-height: 1.6;
+            text-align: left;
         }
 
         .test-credentials b {
             color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+            text-align: center;
         }
     </style>
 </head>
@@ -110,8 +114,8 @@
     <p>Sistema de Gerenciamento de Salas</p>
 
     <div class="form-group">
-        <label for="email">E-mail Institucional</label>
-        <input type="email" id="email" placeholder="exemplo@ifg.edu.br" required>
+        <label for="matricula">Matrícula Institucional</label>
+        <input type="text" id="matricula" placeholder="Ex: 2023101001" required>
     </div>
 
     <div class="form-group">
@@ -122,10 +126,11 @@
     <button onclick="efetuarLogin()">Entrar no Sistema</button>
 
     <div class="test-credentials">
-        <b>Credenciais de Acesso para Testes:</b><br>
-        Admin: <i>admin@ifg.edu.br</i> | 123<br>
-        Professor: <i>professor@ifg.edu.br</i> | 123<br>
-        Aluno: <i>aluno@ifg.edu.br</i> | 123
+        <b>Credenciais do Banco Institucional (SUAP):</b>
+        🔓 Admin Autorizado: <i>10001</i> | v7Wz2pL9m<br>
+        🚫 Admin Bloqueado: <i>10002</i> | k3Xn8rB1j<br>
+        👨‍🏫 Professor: <i>20001</i> | z2Tq9vN4p<br>
+        👨‍🎓 Aluno: <i>2023101001</i> | g7Fp2dT5k
     </div>
 </div>
 
@@ -134,10 +139,11 @@
     sessionStorage.clear();
 
     async function efetuarLogin() {
-        const email = document.getElementById('email').value;
+        // Captura o valor do campo de matrícula
+        const matricula = document.getElementById('matricula').value;
         const senha = document.getElementById('senha').value;
 
-        if (!email || !senha) {
+        if (!matricula || !senha) {
             alert("Por favor, preencha todos os campos.");
             return;
         }
@@ -148,24 +154,26 @@
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ email, senha })
+                // Mantemos a chave "email" no JSON para o backend receber o dado sem quebrar o mapeamento do DTO/Map
+                body: JSON.stringify({ email: matricula, senha: senha })
             });
 
             if (response.ok) {
                 const usuario = await response.json();
 
-                // Armazena os dados do usuário (ID, Nome, Perfil, Email)
+                // Armazena os dados retornados do usuário (ID, Nome, Perfil, Setor)
                 sessionStorage.setItem('usuarioLogado', JSON.stringify(usuario));
 
                 // Redireciona para o painel principal
                 window.location.href = 'painel.html';
             } else {
+                // MODIFICADO: Pega o texto bruto do erro lançado pelo Java (UsuarioService)
                 const erroTexto = await response.text();
-                alert("Falha no login: Usuário ou senha inválidos.");
+                alert(erroTexto);
             }
         } catch (error) {
             console.error("Erro na requisição:", error);
-            alert("Erro ao conectar com o servidor. Certifique-se que o backend está rodando.");
+            alert("Erro ao conectar com o servidor. Certifique-se de que o backend está rodando.");
         }
     }
 
