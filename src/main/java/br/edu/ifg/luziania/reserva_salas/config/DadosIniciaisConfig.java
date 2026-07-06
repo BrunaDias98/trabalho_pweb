@@ -62,12 +62,7 @@ public class DadosIniciaisConfig {
                 audit.setDestinadoA("AMBOS"); // Só o Aluno verá
                 salaRepo.save(audit);
             }
-            Sala estudo = new Sala();
-            estudo.setNome("10 - Sala de Estudo");
-            estudo.setCapacidade(10);
-            estudo.setLocalizacao("Bloco Administrativo");
-            estudo.setDestinadoA("ALUNO"); // Só o Aluno verá
-            salaRepo.save(estudo);
+
 
             System.out.println(">>> Banco de dados inicializado com ADMIN, ALUNO e PROFESSOR!");
         };

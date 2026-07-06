@@ -25,6 +25,6 @@ INSERT INTO usuarios (matricula, nome, email, senha, perfil, setor, tem_acesso_a
 
 
 -- SALAS
-INSERT INTO salas (nome, capacidade, andar, destinadoa) VALUES ('Auditório Central', 120, 'Térreo', 'AMBOS');
-INSERT INTO salas (nome, capacidade, andar, destinadoa) VALUES ('Laboratório de Informática 1', 40, '1º Andar', 'PROFESSOR');
-INSERT INTO salas (nome, capacidade, andar, destinadoa) VALUES ('Sala de Estudos Individual', 10, '2º Andar', 'ALUNO');
+INSERT INTO salas (nome, capacidade, andar, destinadoa) VALUES ('A01 - Auditório Central', 120, 'Térreo', 'AMBOS');
+INSERT INTO salas (nome, capacidade, andar, destinadoa) VALUES ('LI01 - Laboratório de Informática', 40, '1º Andar', 'PROFESSOR');
+INSERT INTO salas (nome, capacidade, andar, destinadoa) VALUES ('SE01 - Sala de Estudos', 10, '2º Andar', 'ALUNO');

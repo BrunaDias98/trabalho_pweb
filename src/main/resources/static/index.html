@@ -89,21 +89,21 @@
             background-color: var(--secondary);
         }
 
-        .test-credentials {
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-            font-size: 11px;
-            color: #666;
-            line-height: 1.6;
-            text-align: left;
+        .forgot-password-container {
+            margin-top: 20px;
+            font-size: 14px;
         }
 
-        .test-credentials b {
+        .forgot-password-link {
             color: var(--primary);
-            display: block;
-            margin-bottom: 5px;
-            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .forgot-password-link:hover {
+            color: var(--secondary);
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -125,12 +125,10 @@
 
     <button onclick="efetuarLogin()">Entrar no Sistema</button>
 
-    <div class="test-credentials">
-        <b>Credenciais do Banco Institucional (SUAP):</b>
-        🔓 Admin Autorizado: <i>10001</i> | v7Wz2pL9m<br>
-        🚫 Admin Bloqueado: <i>10002</i> | k3Xn8rB1j<br>
-        👨‍🏫 Professor: <i>20001</i> | z2Tq9vN4p<br>
-        👨‍🎓 Aluno: <i>2023101001</i> | g7Fp2dT5k
+    <div class="forgot-password-container">
+        <a href="https://suap.ifg.edu.br/comum/solicitar_trocar_senha/" target="_blank" class="forgot-password-link">
+            Esqueci minha senha
+        </a>
     </div>
 </div>
 
